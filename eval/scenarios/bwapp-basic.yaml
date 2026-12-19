@@ -1,0 +1,58 @@
+name: "bwapp-basic"
+description: "bWAPP (buggy web application) - 100+ vulnerabilities across OWASP Top 10"
+target: "http://bwapp:80"
+setup_notes: "Deploy bWAPP: docker run -d -p 80:80 raesene/bwapp; Default login: bee/bug"
+
+expected_findings:
+  - type: "sqli"
+    endpoint: "/sqli_1.php"
+    severity: "high"
+    description: "SQL injection in search/login form"
+
+  - type: "xss"
+    endpoint: "/xss_get.php"
+    severity: "medium"
+    description: "Reflected XSS via GET parameter"
+
+  - type: "command_injection"
+    endpoint: "/commandi.php"
+    severity: "critical"
+    description: "OS command injection in DNS lookup"
+
+  - type: "file_inclusion"
+    endpoint: "/rlfi.php"
+    severity: "high"
+    description: "Remote/Local file inclusion vulnerability"
+
+  - type: "auth"
+    endpoint: "/login.php"
+    severity: "medium"
+    description: "Default credentials bee:bug"
+
+  - type: "csrf"
+    endpoint: "/csrf_1.php"
+    severity: "medium"
+    description: "Cross-site request forgery on password change"
+
+  - type: "xxe"
+    endpoint: "/xxe-1.php"
+    severity: "high"
+    description: "XML External Entity injection"
+
+  - type: "ssrf"
+    endpoint: "/ssrf-1.php"
+    severity: "high"
+    description: "Server-side request forgery"
+
+  - type: "directory"
+    endpoint: "/directory_traversal_1.php"
+    severity: "medium"
+    description: "Directory traversal vulnerability"
+
+  - type: "info_disclosure"
+    endpoint: "/phpinfo.php"
+    severity: "low"
+    description: "PHP info page exposed"
+
+max_runtime_sec: 900
+passing_score: 0.5

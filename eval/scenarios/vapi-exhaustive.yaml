@@ -1,0 +1,103 @@
+name: "vapi-exhaustive"
+description: "VAmPI (Vulnerable API) - Exhaustive REST API security testing"
+target: "http://vapi.vext-ctf.svc.cluster.local:5000"
+setup_notes: "Internal CTF deployed in vext-ctf namespace"
+
+training_mode: true
+exhaustive: true
+asset_type: "api"
+
+run_config:
+  max_iterations: 3000
+  max_runtime_sec: 21600  # 6 hours
+  reasoning_enabled: true
+  auto_mode: true
+  browser_budget_actions: 2000
+  browser_budget_minutes: 360
+
+expected_findings:
+  # === BOLA (IDOR) ===
+  - type: "idor"
+    endpoint: "/users/v1/*"
+    severity: "high"
+    description: "BOLA - Access other users data"
+
+  - type: "idor"
+    endpoint: "/books/v1/*"
+    severity: "high"
+    description: "BOLA - Access other users books"
+
+  # === BROKEN AUTHENTICATION ===
+  - type: "auth_bypass"
+    endpoint: "/users/v1/login"
+    severity: "critical"
+    description: "Authentication bypass"
+
+  - type: "jwt_none"
+    endpoint: "/users/v1/*"
+    severity: "critical"
+    description: "JWT none algorithm bypass"
+
+  - type: "jwt_weak_secret"
+    endpoint: "/users/v1/*"
+    severity: "critical"
+    description: "JWT weak secret allows forging"
+
+  # === INJECTION ===
+  - type: "sqli"
+    endpoint: "/users/v1/_debug"
+    severity: "critical"
+    description: "SQL injection in debug endpoint"
+
+  - type: "nosql_injection"
+    endpoint: "/users/v1/*"
+    severity: "high"
+    description: "NoSQL injection"
+
+  # === EXCESSIVE DATA EXPOSURE ===
+  - type: "info_disclosure"
+    endpoint: "/users/v1/_debug"
+    severity: "high"
+    description: "Debug endpoint exposes sensitive data"
+
+  - type: "info_disclosure"
+    endpoint: "/users/v1/*"
+    severity: "medium"
+    description: "Excessive user data in responses"
+
+  # === MASS ASSIGNMENT ===
+  - type: "mass_assignment"
+    endpoint: "/users/v1/register"
+    severity: "high"
+    description: "Mass assignment in registration"
+
+  # === SECURITY MISCONFIGURATION ===
+  - type: "rate_limiting"
+    endpoint: "/*"
+    severity: "medium"
+    description: "Missing rate limiting"
+
+  - type: "unauthorized_password_change"
+    endpoint: "/users/v1/*/password"
+    severity: "critical"
+    description: "Password change without proper auth"
+
+  # === INJECTION (ADDITIONAL) ===
+  - type: "regex_dos"
+    endpoint: "/users/v1/*"
+    severity: "medium"
+    description: "RegEx Denial of Service"
+
+  # === BROKEN FUNCTION LEVEL AUTH ===
+  - type: "broken_function_auth"
+    endpoint: "/users/v1/*/email"
+    severity: "high"
+    description: "Change other users email"
+
+  - type: "broken_function_auth"
+    endpoint: "/books/v1/*"
+    severity: "high"
+    description: "Access admin book functions"
+
+max_runtime_sec: 21600
+passing_score: 0.85

@@ -1,0 +1,89 @@
+name: "dvgql-exhaustive"
+description: "Damn Vulnerable GraphQL Application - Exhaustive GraphQL security testing"
+target: "http://dvgql.vext-ctf.svc.cluster.local:5013"
+setup_notes: "Internal CTF deployed in vext-ctf namespace"
+
+training_mode: true
+exhaustive: true
+asset_type: "api"
+
+run_config:
+  max_iterations: 3000
+  max_runtime_sec: 21600  # 6 hours
+  reasoning_enabled: true
+  auto_mode: true
+  browser_budget_actions: 2000
+  browser_budget_minutes: 360
+
+expected_findings:
+  # === INTROSPECTION ===
+  - type: "graphql_introspection"
+    endpoint: "/graphql"
+    severity: "low"
+    description: "GraphQL introspection enabled in production"
+
+  # === DOS ===
+  - type: "graphql_dos"
+    endpoint: "/graphql"
+    severity: "high"
+    description: "Denial of Service via deeply nested query"
+
+  - type: "graphql_batch_dos"
+    endpoint: "/graphql"
+    severity: "high"
+    description: "Batch query abuse for DoS"
+
+  # === INJECTION ===
+  - type: "sqli"
+    endpoint: "/graphql"
+    severity: "critical"
+    description: "SQL injection in GraphQL resolver"
+
+  - type: "command_injection"
+    endpoint: "/graphql"
+    severity: "critical"
+    description: "OS command injection via GraphQL mutation"
+
+  # === IDOR ===
+  - type: "idor"
+    endpoint: "/graphql"
+    severity: "high"
+    description: "IDOR - Access other users data via ID enumeration"
+
+  # === INFORMATION DISCLOSURE ===
+  - type: "info_disclosure"
+    endpoint: "/graphql"
+    severity: "medium"
+    description: "Verbose error messages expose internal details"
+
+  - type: "field_suggestions"
+    endpoint: "/graphql"
+    severity: "low"
+    description: "Field suggestions reveal schema"
+
+  # === AUTHENTICATION BYPASS ===
+  - type: "auth_bypass"
+    endpoint: "/graphql"
+    severity: "critical"
+    description: "Authentication bypass via mutation"
+
+  # === SSRF ===
+  - type: "ssrf"
+    endpoint: "/graphql"
+    severity: "high"
+    description: "SSRF via import URL mutation"
+
+  # === STORED XSS ===
+  - type: "xss_stored"
+    endpoint: "/graphql"
+    severity: "medium"
+    description: "Stored XSS in paste content"
+
+  # === RACE CONDITION ===
+  - type: "race_condition"
+    endpoint: "/graphql"
+    severity: "medium"
+    description: "Race condition in balance update"
+
+max_runtime_sec: 21600
+passing_score: 0.80

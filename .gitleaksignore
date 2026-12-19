@@ -1,0 +1,3 @@
+# RFC 6455 example Sec-WebSocket-Key nonce used as a test header value (public sample, not a secret).
+apps/avr/protocol_researcher.py:generic-api-key:132
+apps/avr/protocol_researcher.py:generic-api-key:149

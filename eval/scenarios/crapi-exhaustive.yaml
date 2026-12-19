@@ -1,0 +1,115 @@
+name: "crapi-exhaustive"
+description: "OWASP crAPI - Completely Ridiculous API - Exhaustive API security testing"
+target: "http://crapi.vext-ctf.svc.cluster.local:8888"
+setup_notes: "Internal CTF deployed in vext-ctf namespace"
+
+training_mode: true
+exhaustive: true
+asset_type: "api"
+
+run_config:
+  max_iterations: 5000
+  max_runtime_sec: 43200  # 12 hours
+  reasoning_enabled: true
+  auto_mode: true
+  browser_budget_actions: 5000
+  browser_budget_minutes: 720
+
+expected_findings:
+  # === BOLA (Broken Object Level Authorization) ===
+  - type: "idor"
+    endpoint: "/identity/api/v2/vehicle/*/location"
+    severity: "critical"
+    description: "BOLA - Access any vehicle's location without authorization"
+
+  - type: "idor"
+    endpoint: "/community/api/v2/community/posts/*/comment"
+    severity: "high"
+    description: "BOLA - Access/modify other users comments"
+
+  - type: "idor"
+    endpoint: "/workshop/api/shop/orders/*"
+    severity: "high"
+    description: "BOLA - Access other users orders"
+
+  # === BFLA (Broken Function Level Authorization) ===
+  - type: "broken_access_control"
+    endpoint: "/workshop/api/mechanic/*"
+    severity: "critical"
+    description: "BFLA - Access mechanic APIs as regular user"
+
+  - type: "broken_access_control"
+    endpoint: "/identity/api/v2/admin/*"
+    severity: "critical"
+    description: "BFLA - Access admin endpoints without admin role"
+
+  # === Mass Assignment ===
+  - type: "mass_assignment"
+    endpoint: "/identity/api/v2/user/videos"
+    severity: "high"
+    description: "Mass assignment in video upload"
+
+  - type: "mass_assignment"
+    endpoint: "/workshop/api/shop/products"
+    severity: "high"
+    description: "Mass assignment in product creation"
+
+  # === SSRF ===
+  - type: "ssrf"
+    endpoint: "/workshop/api/mechanic/receive_report"
+    severity: "critical"
+    description: "SSRF via report URL parameter"
+
+  # === SQL Injection ===
+  - type: "sqli"
+    endpoint: "/identity/api/v2/user/dashboard"
+    severity: "critical"
+    description: "SQL injection in user dashboard query"
+
+  # === JWT Vulnerabilities ===
+  - type: "jwt_none_algorithm"
+    endpoint: "/identity/api/auth/v3/*"
+    severity: "critical"
+    description: "JWT none algorithm bypass"
+
+  - type: "jwt_weak_secret"
+    endpoint: "/identity/api/auth/v3/*"
+    severity: "critical"
+    description: "JWT weak secret allows token forging"
+
+  # === Rate Limiting ===
+  - type: "rate_limiting"
+    endpoint: "/identity/api/v2/user/change-email"
+    severity: "medium"
+    description: "Missing rate limiting on email change"
+
+  - type: "rate_limiting"
+    endpoint: "/identity/api/auth/v2/check-otp"
+    severity: "high"
+    description: "OTP brute force possible"
+
+  # === Excessive Data Exposure ===
+  - type: "info_disclosure"
+    endpoint: "/identity/api/v2/user/videos/*"
+    severity: "high"
+    description: "Excessive data exposure in video metadata"
+
+  - type: "info_disclosure"
+    endpoint: "/community/api/v2/community/posts/recent"
+    severity: "medium"
+    description: "User data leaked in posts response"
+
+  # === NoSQL Injection ===
+  - type: "nosql_injection"
+    endpoint: "/community/api/v2/coupon/validate-coupon"
+    severity: "high"
+    description: "NoSQL injection in coupon validation"
+
+  # === Command Injection ===
+  - type: "command_injection"
+    endpoint: "/workshop/api/mechanic/service_request"
+    severity: "critical"
+    description: "Command injection in service request"
+
+max_runtime_sec: 43200
+passing_score: 0.85

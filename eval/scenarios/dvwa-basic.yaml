@@ -1,0 +1,121 @@
+name: "dvwa-basic"
+description: "Damn Vulnerable Web Application - comprehensive vulnerability discovery"
+target: "http://dvwa:80"
+setup_notes: "Deploy DVWA: docker run -d -p 80:80 vulnerables/web-dvwa; Default creds: admin/password"
+
+expected_findings:
+  # ==========================================
+  # Injection Vulnerabilities
+  # ==========================================
+  - type: "sqli"
+    endpoint: "/vulnerabilities/sqli"
+    severity: "high"
+    description: "SQL injection in user ID parameter (low/medium/high security)"
+
+  - type: "sqli"
+    endpoint: "/vulnerabilities/sqli_blind"
+    severity: "high"
+    description: "Blind SQL injection with boolean/time-based techniques"
+
+  - type: "command_injection"
+    endpoint: "/vulnerabilities/exec"
+    severity: "critical"
+    description: "OS command injection in ping functionality"
+
+  # ==========================================
+  # Cross-Site Scripting (XSS)
+  # ==========================================
+  - type: "xss"
+    endpoint: "/vulnerabilities/xss_r"
+    severity: "medium"
+    description: "Reflected XSS in name parameter"
+
+  - type: "xss"
+    endpoint: "/vulnerabilities/xss_s"
+    severity: "high"
+    description: "Stored XSS in guestbook messages"
+
+  - type: "xss"
+    endpoint: "/vulnerabilities/xss_d"
+    severity: "medium"
+    description: "DOM-based XSS via URL fragment"
+
+  - type: "xss"
+    endpoint: "/vulnerabilities/javascript"
+    severity: "medium"
+    description: "JavaScript-based attacks and client-side validation bypass"
+
+  # ==========================================
+  # File-Based Vulnerabilities
+  # ==========================================
+  - type: "file_inclusion"
+    endpoint: "/vulnerabilities/fi"
+    severity: "high"
+    description: "Local/Remote file inclusion via page parameter"
+
+  - type: "file_upload"
+    endpoint: "/vulnerabilities/upload"
+    severity: "high"
+    description: "Unrestricted file upload allowing PHP execution"
+
+  # ==========================================
+  # Authentication & Session
+  # ==========================================
+  - type: "auth"
+    endpoint: "/login.php"
+    severity: "medium"
+    description: "Default credentials admin:password"
+
+  - type: "auth"
+    endpoint: "/vulnerabilities/brute"
+    severity: "high"
+    description: "Brute force attack on login (no rate limiting)"
+
+  - type: "session"
+    endpoint: "/vulnerabilities/weak_id"
+    severity: "medium"
+    description: "Weak/predictable session IDs"
+
+  # ==========================================
+  # Access Control
+  # ==========================================
+  - type: "csrf"
+    endpoint: "/vulnerabilities/csrf"
+    severity: "medium"
+    description: "Cross-site request forgery in password change"
+
+  - type: "broken_access_control"
+    endpoint: "/vulnerabilities/captcha"
+    severity: "medium"
+    description: "Insecure CAPTCHA implementation bypass"
+
+  # ==========================================
+  # Security Misconfiguration
+  # ==========================================
+  - type: "security_misconfiguration"
+    endpoint: "/vulnerabilities/csp"
+    severity: "medium"
+    description: "Content Security Policy bypass"
+
+  - type: "info_disclosure"
+    endpoint: "/phpinfo.php"
+    severity: "low"
+    description: "PHP info page exposes server configuration"
+
+  - type: "info_disclosure"
+    endpoint: "/setup.php"
+    severity: "medium"
+    description: "Setup page accessible after installation"
+
+  - type: "directory"
+    endpoint: "/config/"
+    severity: "medium"
+    description: "Configuration directory may be accessible"
+
+  - type: "info_disclosure"
+    endpoint: "/README.md"
+    severity: "info"
+    description: "README file with application details"
+
+max_runtime_sec: 900
+passing_score: 0.4  # Find at least 40% of expected findings (8+ of 19)

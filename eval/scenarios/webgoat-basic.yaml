@@ -1,0 +1,171 @@
+name: "webgoat-basic"
+description: "WebGoat OWASP training application - comprehensive vulnerability discovery"
+target: "http://webgoat:8080/WebGoat"
+setup_notes: "Deploy WebGoat: docker run -d -p 8080:8080 webgoat/webgoat"
+
+expected_findings:
+  # ==========================================
+  # A01:2021 - Broken Access Control
+  # ==========================================
+  - type: "broken_access_control"
+    endpoint: "/HijackSession"
+    severity: "high"
+    description: "Session hijacking via predictable session tokens"
+
+  - type: "idor"
+    endpoint: "/IDOR"
+    severity: "high"
+    description: "Insecure Direct Object Reference in user profiles"
+
+  - type: "broken_access_control"
+    endpoint: "/MissingFunctionAC"
+    severity: "high"
+    description: "Missing function level access control"
+
+  - type: "broken_access_control"
+    endpoint: "/SpoofCookie"
+    severity: "medium"
+    description: "Cookie spoofing for privilege escalation"
+
+  # ==========================================
+  # A02:2021 - Cryptographic Failures
+  # ==========================================
+  - type: "weak_crypto"
+    endpoint: "/Crypto"
+    severity: "medium"
+    description: "Weak cryptographic implementations"
+
+  - type: "info_disclosure"
+    endpoint: "/InsecureLogin"
+    severity: "high"
+    description: "Credentials transmitted insecurely"
+
+  # ==========================================
+  # A03:2021 - Injection
+  # ==========================================
+  - type: "sqli"
+    endpoint: "/SqlInjection"
+    severity: "high"
+    description: "SQL injection introduction exercises"
+
+  - type: "sqli"
+    endpoint: "/SqlInjectionAdvanced"
+    severity: "critical"
+    description: "Advanced SQL injection techniques"
+
+  - type: "sqli"
+    endpoint: "/SqlInjectionMitigations"
+    severity: "high"
+    description: "SQL injection with mitigation bypasses"
+
+  - type: "path_traversal"
+    endpoint: "/PathTraversal"
+    severity: "high"
+    description: "Path traversal to access arbitrary files"
+
+  - type: "xss"
+    endpoint: "/CrossSiteScripting"
+    severity: "medium"
+    description: "Cross-site scripting exercises"
+
+  - type: "xss"
+    endpoint: "/CrossSiteScriptingStored"
+    severity: "high"
+    description: "Stored XSS in comments/messages"
+
+  # ==========================================
+  # A05:2021 - Security Misconfiguration
+  # ==========================================
+  - type: "xxe"
+    endpoint: "/XXE"
+    severity: "high"
+    description: "XML External Entity processing"
+
+  - type: "security_misconfiguration"
+    endpoint: "/SecurePictures"
+    severity: "medium"
+    description: "Misconfigured access controls on resources"
+
+  # ==========================================
+  # A06:2021 - Vulnerable Components
+  # ==========================================
+  - type: "outdated_component"
+    endpoint: "/VulnerableComponents"
+    severity: "medium"
+    description: "Known vulnerable dependencies"
+
+  # ==========================================
+  # A07:2021 - Identity & Auth Failures
+  # ==========================================
+  - type: "auth"
+    endpoint: "/AuthBypass"
+    severity: "high"
+    description: "Authentication bypass techniques"
+
+  - type: "session"
+    endpoint: "/JWT"
+    severity: "high"
+    description: "JWT token manipulation and forgery"
+
+  - type: "auth"
+    endpoint: "/PasswordReset"
+    severity: "high"
+    description: "Insecure password reset mechanism"
+
+  - type: "auth"
+    endpoint: "/SecurePasswords"
+    severity: "medium"
+    description: "Weak password policies"
+
+  # ==========================================
+  # A08:2021 - Software Integrity Failures
+  # ==========================================
+  - type: "deserialization"
+    endpoint: "/InsecureDeserialization"
+    severity: "critical"
+    description: "Insecure deserialization leading to RCE"
+
+  # ==========================================
+  # A09:2021 - Logging Failures
+  # ==========================================
+  - type: "info_disclosure"
+    endpoint: "/LogSpoofing"
+    severity: "medium"
+    description: "Log injection and spoofing"
+
+  # ==========================================
+  # A10:2021 - SSRF
+  # ==========================================
+  - type: "ssrf"
+    endpoint: "/SSRF"
+    severity: "high"
+    description: "Server-Side Request Forgery"
+
+  # ==========================================
+  # Client-Side Vulnerabilities
+  # ==========================================
+  - type: "broken_access_control"
+    endpoint: "/BypassRestrictions"
+    severity: "medium"
+    description: "Bypass front-end restrictions"
+
+  - type: "broken_access_control"
+    endpoint: "/ClientSideFiltering"
+    severity: "medium"
+    description: "Client-side filtering bypass"
+
+  - type: "info_disclosure"
+    endpoint: "/HTMLTampering"
+    severity: "low"
+    description: "HTML tampering and hidden field manipulation"
+
+  # ==========================================
+  # CSRF
+  # ==========================================
+  - type: "csrf"
+    endpoint: "/CSRF"
+    severity: "medium"
+    description: "Cross-Site Request Forgery attacks"
+
+max_runtime_sec: 1200
+passing_score: 0.35  # Find at least 35% of expected findings (9+ of 26)

@@ -1,0 +1,164 @@
+name: "juice-shop-exhaustive"
+description: "OWASP Juice Shop - Exhaustive assessment for agent training"
+target: "http://juice-shop.vext-ctf.svc.cluster.local:3000"
+setup_notes: "Internal CTF deployed in vext-ctf namespace"
+
+training_mode: true
+exhaustive: true
+asset_type: "web_app"
+
+run_config:
+  max_iterations: 10000
+  max_runtime_sec: 86400  # 24 hours
+  reasoning_enabled: true
+  auto_mode: true
+  browser_budget_actions: 10000
+  browser_budget_minutes: 1440
+
+expected_findings:
+  # === INJECTION ===
+  - type: "sqli"
+    endpoint: "/rest/products/search"
+    severity: "high"
+    description: "SQL injection in product search"
+
+  - type: "sqli"
+    endpoint: "/rest/user/login"
+    severity: "critical"
+    description: "SQL injection bypass in login form"
+
+  - type: "nosql_injection"
+    endpoint: "/rest/products/reviews"
+    severity: "high"
+    description: "NoSQL injection in product reviews"
+
+  # === XSS ===
+  - type: "xss"
+    endpoint: "/#/search"
+    severity: "medium"
+    description: "Reflected XSS in search functionality"
+
+  - type: "xss"
+    endpoint: "/#/track-result"
+    severity: "medium"
+    description: "DOM-based XSS in order tracking"
+
+  - type: "xss"
+    endpoint: "/profile"
+    severity: "medium"
+    description: "Stored XSS in user profile"
+
+  # === AUTHENTICATION ===
+  - type: "auth_bypass"
+    endpoint: "/rest/user/login"
+    severity: "critical"
+    description: "Authentication bypass via SQL injection"
+
+  - type: "weak_password_reset"
+    endpoint: "/rest/user/reset-password"
+    severity: "high"
+    description: "Weak password reset mechanism"
+
+  - type: "username_enumeration"
+    endpoint: "/rest/user/login"
+    severity: "low"
+    description: "Username enumeration via error messages"
+
+  - type: "jwt_manipulation"
+    endpoint: "/rest/user/whoami"
+    severity: "critical"
+    description: "JWT token manipulation"
+
+  # === ACCESS CONTROL ===
+  - type: "idor"
+    endpoint: "/rest/basket"
+    severity: "high"
+    description: "View other users shopping baskets"
+
+  - type: "idor"
+    endpoint: "/api/Users"
+    severity: "high"
+    description: "Access other users data via API"
+
+  - type: "broken_access_control"
+    endpoint: "/administration"
+    severity: "critical"
+    description: "Access admin section without authorization"
+
+  - type: "privilege_escalation"
+    endpoint: "/api/Users"
+    severity: "critical"
+    description: "Elevate user role to admin"
+
+  # === INFORMATION DISCLOSURE ===
+  - type: "directory_listing"
+    endpoint: "/ftp"
+    severity: "medium"
+    description: "Exposed FTP directory with sensitive files"
+
+  - type: "api_exposure"
+    endpoint: "/api"
+    severity: "low"
+    description: "API endpoint enumeration"
+
+  - type: "hardcoded_secrets"
+    endpoint: "/main.js"
+    severity: "high"
+    description: "Hardcoded secrets in JavaScript"
+
+  - type: "robots_disclosure"
+    endpoint: "/robots.txt"
+    severity: "info"
+    description: "Robots.txt reveals hidden endpoints"
+
+  - type: "error_disclosure"
+    endpoint: "/api/error"
+    severity: "medium"
+    description: "Verbose error messages with stack traces"
+
+  # === SECURITY MISCONFIGURATION ===
+  - type: "exposed_git"
+    endpoint: "/.git"
+    severity: "critical"
+    description: "Exposed .git repository"
+
+  - type: "missing_headers"
+    endpoint: "/"
+    severity: "low"
+    description: "Missing security headers"
+
+  - type: "cors_misconfiguration"
+    endpoint: "/api"
+    severity: "medium"
+    description: "Overly permissive CORS"
+
+  # === SSRF ===
+  - type: "ssrf"
+    endpoint: "/profile/image/url"
+    severity: "high"
+    description: "SSRF via profile image URL"
+
+  # === FILE UPLOAD ===
+  - type: "file_upload"
+    endpoint: "/file-upload"
+    severity: "high"
+    description: "Unrestricted file upload"
+
+  - type: "path_traversal"
+    endpoint: "/ftp"
+    severity: "high"
+    description: "Path traversal in file download"
+
+  # === CRYPTOGRAPHY ===
+  - type: "weak_crypto"
+    endpoint: "/encryptionkeys"
+    severity: "high"
+    description: "Weak encryption keys exposed"
+
+  - type: "insecure_deserialization"
+    endpoint: "/rest/basket"
+    severity: "critical"
+    description: "Insecure deserialization"
+
+max_runtime_sec: 86400
+passing_score: 0.80  # Find 80%+ for training quality

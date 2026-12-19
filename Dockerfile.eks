@@ -1,0 +1,250 @@
+FROM python:3.11-slim as base
+
+WORKDIR /app
+
+# Install system dependencies and security tools
+RUN apt-get update && apt-get install -y \
+    # Build essentials
+    gcc \
+    g++ \
+    make \
+    git \
+    curl \
+    wget \
+    unzip \
+    # SSL/TLS tools
+    openssl \
+    # Network tools
+    nmap \
+    dnsutils \
+    iputils-ping \
+    netcat-traditional \
+    # Go (for Go-based tools)
+    golang-go \
+    # Ruby (for some tools)
+    ruby \
+    ruby-dev \
+    # Additional dependencies
+    libpcap-dev \
+    ca-certificates \
+    jq \
+    perl \
+    libnet-ssleay-perl \
+    libio-socket-ssl-perl \
+    bsdextrautils \
+    && rm -rf /var/lib/apt/lists/*
+
+# Set Go environment
+ENV GOPATH=/go
+ENV PATH=$PATH:/go/bin
+
+# Create workspace and model directories
+RUN mkdir -p /work/runs && chmod 777 /work/runs
+RUN mkdir -p /models/vext-brain-v1 && chmod 777 /models/vext-brain-v1
+
+# Install common wordlists for gobuster/ffuf/dirb
+RUN mkdir -p /usr/share/wordlists/dirb /usr/share/wordlists/discovery && \
+    curl -sL https://raw.githubusercontent.com/v0re/dirb/master/wordlists/common.txt \
+      -o /usr/share/wordlists/dirb/common.txt && \
+    curl -sL https://raw.githubusercontent.com/v0re/dirb/master/wordlists/big.txt \
+      -o /usr/share/wordlists/dirb/big.txt && \
+    curl -sL https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/raft-medium-directories.txt \
+      -o /usr/share/wordlists/discovery/raft-medium-directories.txt && \
+    wc -l /usr/share/wordlists/dirb/common.txt
+
+# Install Go-based security tools
+RUN go install -v github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest && \
+    go install -v github.com/projectdiscovery/httpx/cmd/httpx@latest && \
+    go install -v github.com/projectdiscovery/dnsx/cmd/dnsx@latest && \
+    go install -v github.com/projectdiscovery/katana/cmd/katana@latest && \
+    go install -v github.com/projectdiscovery/nuclei/v3/cmd/nuclei@latest && \
+    go install -v github.com/ffuf/ffuf/v2@latest && \
+    go install -v github.com/jaeles-project/gospider@latest && \
+    go install -v github.com/tomnomnom/waybackurls@latest && \
+    go install -v github.com/tomnomnom/gf@latest && \
+    go install -v github.com/lc/gau/v2/cmd/gau@latest && \
+    go install -v github.com/hakluke/hakrawler@latest && \
+    # Directory brute-forcer (ENUM_CHAIN)
+    go install -v github.com/OJ/gobuster/v3@latest && \
+    # XSS scanner (SCAN_CHAIN)
+    go install -v github.com/hahwul/dalfox/v2@latest && \
+    # CRLF injection scanner (SCAN_CHAIN)
+    go install -v github.com/dwisiswant0/crlfuzz/cmd/crlfuzz@latest
+
+# Install ParamSpider (from GitHub - not on PyPI)
+RUN pip install --no-cache-dir git+https://github.com/devanshbatham/ParamSpider.git || echo "ParamSpider install skipped"
+
+# Install Arjun (Python)
+RUN pip install --no-cache-dir arjun
+
+# Install SSLyze (Python)
+RUN pip install --no-cache-dir sslyze
+
+# Install Semgrep (SAST code analysis — SCAN_CHAIN)
+RUN pip install --no-cache-dir semgrep
+
+# Install Bandit (Python-specific SAST — SAST_CHAIN)
+RUN pip install --no-cache-dir bandit
+
+# Install testssl.sh (needs bsdextrautils for hexdump)
+RUN git clone --depth 1 https://github.com/drwetter/testssl.sh.git /opt/testssl && \
+    chmod +x /opt/testssl/testssl.sh && \
+    ln -s /opt/testssl/testssl.sh /usr/local/bin/testssl
+
+# Install Trivy (supply chain / dependency scanner — SCAN_CHAIN)
+RUN curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin v0.50.1 && \
+    trivy --version || echo "WARN: Trivy install failed — continuing without it"
+
+# Install TruffleHog (secret detection — RECON_CHAIN)
+RUN curl -sSfL https://raw.githubusercontent.com/trufflesecurity/trufflehog/main/scripts/install.sh | sh -s -- -b /usr/local/bin && \
+    trufflehog --version || true
+
+# Install Kiterunner (API endpoint brute-forcing — ENUM_CHAIN)
+RUN curl -sL https://github.com/assetnote/kiterunner/releases/download/v1.0.2/kiterunner_1.0.2_linux_amd64.tar.gz | tar -C /usr/local/bin -xzf - kr && \
+    chmod +x /usr/local/bin/kr && \
+    kr --version || true
+
+# Install LinkFinder (JS endpoint extraction — RECON_CHAIN)
+RUN git clone --depth 1 https://github.com/GerbenJavado/LinkFinder.git /opt/linkfinder && \
+    cd /opt/linkfinder && pip install --no-cache-dir -r requirements.txt 2>/dev/null || true && \
+    chmod +x linkfinder.py && \
+    ln -s /opt/linkfinder/linkfinder.py /usr/local/bin/linkfinder
+
+# Install SecretFinder (JS secret extraction — SCAN_CHAIN)
+RUN git clone --depth 1 https://github.com/m4ll0k/SecretFinder.git /opt/secretfinder && \
+    cd /opt/secretfinder && pip install --no-cache-dir -r requirements.txt 2>/dev/null || true && \
+    chmod +x SecretFinder.py
+
+# Install jwt_tool for JWT attack testing
+RUN git clone --depth 1 https://github.com/ticarpi/jwt_tool.git /opt/jwt_tool && \
+    cd /opt/jwt_tool && pip install --no-cache-dir -r requirements.txt && \
+    chmod +x jwt_tool.py && \
+    ln -s /opt/jwt_tool/jwt_tool.py /usr/local/bin/jwt_tool
+
+# Install Amass
+RUN wget https://github.com/owasp-amass/amass/releases/download/v4.2.0/amass_Linux_amd64.zip -O /tmp/amass.zip && \
+    unzip /tmp/amass.zip -d /tmp && \
+    mv /tmp/amass_Linux_amd64/amass /usr/local/bin/ && \
+    rm -rf /tmp/amass*
+
+# Install sqlmap
+RUN git clone --depth 1 https://github.com/sqlmapproject/sqlmap.git /opt/sqlmap && \
+    ln -s /opt/sqlmap/sqlmap.py /usr/local/bin/sqlmap
+
+# Install Commix (OS command injection tester — SCAN_CHAIN)
+RUN git clone --depth 1 https://github.com/commixproject/commix.git /opt/commix && \
+    ln -s /opt/commix/commix.py /usr/local/bin/commix && \
+    chmod +x /opt/commix/commix.py
+
+# Install Nikto
+RUN git clone https://github.com/sullo/nikto /opt/nikto && \
+    ln -s /opt/nikto/program/nikto.pl /usr/local/bin/nikto && \
+    chmod +x /opt/nikto/program/nikto.pl
+
+# Install WPScan (Ruby)
+RUN gem install wpscan
+
+# Install XSStrike
+RUN git clone https://github.com/s0md3v/XSStrike.git /opt/xsstrike && \
+    pip install --no-cache-dir -r /opt/xsstrike/requirements.txt
+
+# Install NeuroSploit (if enabled)
+ARG INSTALL_NEUROSPLOIT=true
+RUN if [ "$INSTALL_NEUROSPLOIT" = "true" ]; then \
+    git clone https://github.com/CyberSecurityUP/NeuroSploit.git /opt/neurosploit && \
+    cd /opt/neurosploit && \
+    ([ -f requirements.txt ] && pip install --no-cache-dir -r requirements.txt || true) && \
+    chmod +x neurosploit.py && \
+    echo "NeuroSploit installed at /opt/neurosploit"; \
+    else \
+    echo "NeuroSploit installation skipped"; \
+    fi
+
+# Install wafw00f (WAF fingerprinting — identifies WAF vendor for targeted bypass strategies)
+RUN pip install --no-cache-dir wafw00f
+
+# Install Shodan (passive recon)
+RUN pip install --no-cache-dir shodan
+
+# Install Poetry for Python dependency management
+RUN pip install --no-cache-dir poetry
+
+# Copy dependency files
+COPY pyproject.toml poetry.lock* ./
+
+# Install Python dependencies (no dev dependencies, no root project)
+RUN poetry config virtualenvs.create false && \
+    poetry install --without dev --no-root --no-interaction --no-ansi
+
+# Install Playwright and Chromium for browser agent (fallback for internal targets)
+# Set shared browser path so non-root user can find them
+ENV PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers
+RUN pip install --no-cache-dir playwright && \
+    playwright install chromium && \
+    playwright install-deps chromium
+
+# Install Camoufox anti-detection browser (Firefox-based, primary for external targets)
+# headless="virtual" requires Xvfb — Camoufox spawns it automatically
+# libgtk-3-0 + deps required for Camoufox Firefox binary (libmozgtk.so links to libgtk-3.so.0)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    xvfb \
+    libgtk-3-0 \
+    libdbus-glib-1-2 \
+    libxt6 \
+    libasound2 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Camoufox + emunium behavioral simulation
+# camoufox fetch downloads the patched Firefox binary (~150MB)
+# Download to /app/.cache/ AND symlink to /root/.cache/ so it works regardless of
+# runtime HOME (K8s pods run as root → HOME=/root, Dockerfile USER agent → HOME=/app)
+RUN pip install --no-cache-dir "camoufox[geoip]" emunium && \
+    HOME=/app python3 -m camoufox fetch && \
+    mkdir -p /root/.cache && \
+    ln -sf /app/.cache/camoufox /root/.cache/camoufox
+
+# Install naabu (port scanner, needed by port_scan_fast)
+RUN go install -v github.com/projectdiscovery/naabu/v2/cmd/naabu@latest || true
+
+# Cache-bust: always re-copy application code on every build
+ARG CACHE_BUST=0
+COPY . .
+
+# VEXT Brain v2: bake trained policy models into image (51MB)
+COPY models/vext-brain-v1/ /models/vext-brain-v1/
+
+# Make mitmproxy CA cert wrapper executable
+RUN chmod +x /app/docker/agent-entrypoint-wrapper.sh 2>/dev/null || true
+
+# Create non-root user for security
+# .Xauthority needed by Camoufox headless="virtual" (Xvfb)
+RUN groupadd -r agent && \
+    useradd -r -g agent -u 1001 -d /app -s /sbin/nologin agent && \
+    touch /app/.Xauthority && \
+    chown -R agent:agent /app /work && \
+    # Allow non-root agent to install mitmproxy CA cert at runtime
+    chmod 777 /usr/local/share/ca-certificates/ && \
+    CERTIFI_PATH=$(python3 -c "import certifi; print(certifi.where())" 2>/dev/null || echo "") && \
+    if [ -n "$CERTIFI_PATH" ]; then chmod 666 "$CERTIFI_PATH"; fi
+
+# Set Python path
+ENV PYTHONPATH=/app
+ENV PYTHON_PATH=/usr/local/bin/python3
+ENV PATH=$PATH:/go/bin
+# Xvfb (Camoufox virtual display) needs writable Xauthority
+ENV XAUTHORITY=/app/.Xauthority
+
+# Update Nuclei templates on build
+RUN nuclei -update-templates || true
+
+# Switch to non-root user
+USER agent
+
+# Default entrypoint: unified agent (CLI tools + browser)
+ENTRYPOINT ["python", "-m", "apps.unified_agent_entrypoint"]
+
+# Labels for Kubernetes
+LABEL app="vext-agent"
+LABEL component="unified-agent"
+LABEL version="2.1"
+LABEL description="VEXT Unified Agent with 25+ pentest tools + Playwright browser"

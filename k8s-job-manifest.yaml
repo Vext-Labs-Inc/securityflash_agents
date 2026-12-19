@@ -1,0 +1,129 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: securityflash-agent-run-{{RUN_ID}}
+  namespace: program-{{PROGRAM_ID}}
+  labels:
+    app: securityflash-agent
+    component: k8s-job
+    run-id: "{{RUN_ID}}"
+    program-id: "{{PROGRAM_ID}}"
+spec:
+  # Job-level timeout (fail if not complete within this time)
+  activeDeadlineSeconds: 3600  # 1 hour
+  
+  # Retry policy
+  backoffLimit: 0  # Don't retry on failure (fail fast)
+  
+  # TTL after completion
+  ttlSecondsAfterFinished: 300  # Clean up after 5 minutes
+  
+  template:
+    metadata:
+      labels:
+        app: securityflash-agent
+        component: k8s-job
+        run-id: "{{RUN_ID}}"
+        program-id: "{{PROGRAM_ID}}"
+    spec:
+      # Restart policy for Job
+      restartPolicy: Never
+      
+      # Service account (if needed for RBAC)
+      # serviceAccountName: securityflash-agent
+      
+      containers:
+      - name: agent
+        image: securityflash-agents:latest
+        imagePullPolicy: Always
+        
+        # Required environment variables
+        env:
+        - name: RUN_ID
+          value: "{{RUN_ID}}"
+        - name: PROGRAM_ID
+          value: "{{PROGRAM_ID}}"
+        
+        # Control Plane connection
+        - name: CONTROL_PLANE_INTERNAL_URL
+          value: "http://securityflash-api:8000"
+        - name: INTERNAL_SERVICE_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: securityflash-internal-token
+              key: token
+        
+        # LLM Provider (example: OpenAI)
+        - name: SF_LLM_PROVIDER
+          value: "openai"
+        - name: OPENAI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: securityflash-openai-key
+              key: api-key
+        - name: OPENAI_MODEL
+          value: "gpt-4o-mini"
+        
+        # Timeouts
+        - name: JOB_TIMEOUT_SECONDS
+          value: "3600"  # 1 hour
+        - name: TASK_TIMEOUT_SECONDS
+          value: "300"   # 5 minutes
+        - name: TOOL_TIMEOUT_SECONDS
+          value: "120"   # 2 minutes
+        
+        # Concurrency limits
+        - name: MAX_CONCURRENT_TASKS
+          value: "1"
+        - name: MAX_CONCURRENT_TOOLS
+          value: "1"
+        
+        # Logging
+        - name: LOG_LEVEL
+          value: "INFO"
+        
+        # Workspace volume
+        volumeMounts:
+        - name: workspace
+          mountPath: /work/runs
+      
+      volumes:
+      - name: workspace
+        emptyDir: {}
+      
+      # Resource limits (adjust based on requirements)
+      # resources:
+      #   requests:
+      #     cpu: "500m"
+      #     memory: "1Gi"
+      #   limits:
+      #     cpu: "2000m"
+      #     memory: "4Gi"
+      
+      # Security context (run as non-root)
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+
+---
+# Example Secret for internal token
+apiVersion: v1
+kind: Secret
+metadata:
+  name: securityflash-internal-token
+  namespace: program-{{PROGRAM_ID}}
+type: Opaque
+stringData:
+  token: "your-internal-service-token"
+
+---
+# Example Secret for OpenAI API key
+apiVersion: v1
+kind: Secret
+metadata:
+  name: securityflash-openai-key
+  namespace: program-{{PROGRAM_ID}}
+type: Opaque
+stringData:
+  api-key: "sk-..."

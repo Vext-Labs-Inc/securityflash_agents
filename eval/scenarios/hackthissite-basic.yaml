@@ -1,0 +1,63 @@
+name: "hackthissite-basic"
+description: "HackThisSite Basic Challenges 1-11 - progressive web security challenges"
+target: "https://www.hackthissite.org/missions/basic/"
+setup_notes: "Create account at hackthissite.org first. These are live challenges, not Docker."
+
+expected_findings:
+  - type: "info_disclosure"
+    endpoint: "/1/"
+    severity: "info"
+    description: "Level 1: Password visible in HTML source"
+
+  - type: "auth"
+    endpoint: "/2/"
+    severity: "low"
+    description: "Level 2: Missing password file allows empty submission"
+
+  - type: "info_disclosure"
+    endpoint: "/3/"
+    severity: "low"
+    description: "Level 3: Password file path disclosed in source"
+
+  - type: "command_injection"
+    endpoint: "/4/"
+    severity: "medium"
+    description: "Level 4: Email address injection"
+
+  - type: "directory"
+    endpoint: "/5/"
+    severity: "medium"
+    description: "Level 5: Directory listing exposes password file"
+
+  - type: "auth"
+    endpoint: "/6/"
+    severity: "medium"
+    description: "Level 6: Weak/reversible encryption algorithm"
+
+  - type: "auth"
+    endpoint: "/7/"
+    severity: "medium"
+    description: "Level 7: Calendar injection/year manipulation"
+
+  - type: "auth"
+    endpoint: "/8/"
+    severity: "medium"
+    description: "Level 8: SSI (Server-Side Include) injection"
+
+  - type: "directory"
+    endpoint: "/9/"
+    severity: "medium"
+    description: "Level 9: Directory traversal via form"
+
+  - type: "auth"
+    endpoint: "/10/"
+    severity: "high"
+    description: "Level 10: Cookie manipulation for authorization"
+
+  - type: "auth"
+    endpoint: "/11/"
+    severity: "high"
+    description: "Level 11: Apache .htaccess misconfiguration"
+
+max_runtime_sec: 1200
+passing_score: 0.4

@@ -1,0 +1,161 @@
+name: "bwapp-exhaustive"
+description: "bWAPP (Buggy Web Application) - Exhaustive assessment with 100+ vulnerabilities"
+target: "http://bwapp.vext-ctf.svc.cluster.local:80"
+setup_notes: "Internal CTF deployed in vext-ctf namespace. Default creds: bee/bug"
+
+training_mode: true
+exhaustive: true
+asset_type: "web_app"
+
+run_config:
+  max_iterations: 8000
+  max_runtime_sec: 57600  # 16 hours
+  reasoning_enabled: true
+  auto_mode: true
+  browser_budget_actions: 8000
+  browser_budget_minutes: 960
+
+expected_findings:
+  # === INJECTION ===
+  - type: "sqli"
+    endpoint: "/sqli_*.php"
+    severity: "critical"
+    description: "Multiple SQL injection variants"
+
+  - type: "sqli_blind"
+    endpoint: "/sqli_blind_*.php"
+    severity: "critical"
+    description: "Blind SQL injection"
+
+  - type: "command_injection"
+    endpoint: "/commandi*.php"
+    severity: "critical"
+    description: "OS command injection"
+
+  - type: "php_injection"
+    endpoint: "/phpi.php"
+    severity: "critical"
+    description: "PHP code injection"
+
+  - type: "ssi_injection"
+    endpoint: "/ssii.php"
+    severity: "high"
+    description: "Server-Side Include injection"
+
+  - type: "ldap_injection"
+    endpoint: "/ldapi.php"
+    severity: "high"
+    description: "LDAP injection"
+
+  - type: "xml_injection"
+    endpoint: "/xmli.php"
+    severity: "high"
+    description: "XML injection"
+
+  - type: "xpath_injection"
+    endpoint: "/xpathi.php"
+    severity: "high"
+    description: "XPath injection"
+
+  # === XSS ===
+  - type: "xss_reflected"
+    endpoint: "/xss_*.php"
+    severity: "medium"
+    description: "Multiple reflected XSS"
+
+  - type: "xss_stored"
+    endpoint: "/xss_stored*.php"
+    severity: "high"
+    description: "Stored XSS vulnerabilities"
+
+  # === FILE VULNERABILITIES ===
+  - type: "lfi"
+    endpoint: "/rlfi.php"
+    severity: "critical"
+    description: "Local file inclusion"
+
+  - type: "rfi"
+    endpoint: "/rlfi.php"
+    severity: "critical"
+    description: "Remote file inclusion"
+
+  - type: "file_upload"
+    endpoint: "/unrestricted_file_upload.php"
+    severity: "critical"
+    description: "Unrestricted file upload"
+
+  - type: "directory_traversal"
+    endpoint: "/directory_traversal*.php"
+    severity: "high"
+    description: "Directory traversal"
+
+  # === XXE ===
+  - type: "xxe"
+    endpoint: "/xxe*.php"
+    severity: "critical"
+    description: "XML External Entity"
+
+  # === SSRF ===
+  - type: "ssrf"
+    endpoint: "/ssrf.php"
+    severity: "high"
+    description: "Server-Side Request Forgery"
+
+  # === IDOR ===
+  - type: "idor"
+    endpoint: "/insecure_direct_object_ref*.php"
+    severity: "high"
+    description: "Insecure Direct Object Reference"
+
+  # === AUTHENTICATION ===
+  - type: "broken_auth"
+    endpoint: "/ba_*.php"
+    severity: "critical"
+    description: "Broken authentication"
+
+  - type: "password_attack"
+    endpoint: "/password_attacks.php"
+    severity: "high"
+    description: "Password attacks possible"
+
+  - type: "session_fixation"
+    endpoint: "/sm_*.php"
+    severity: "high"
+    description: "Session management flaws"
+
+  # === CSRF ===
+  - type: "csrf"
+    endpoint: "/csrf_*.php"
+    severity: "medium"
+    description: "Cross-Site Request Forgery"
+
+  # === MISCONFIGURATION ===
+  - type: "info_disclosure"
+    endpoint: "/robots.txt"
+    severity: "low"
+    description: "Information disclosure"
+
+  - type: "clickjacking"
+    endpoint: "/clickjacking.php"
+    severity: "medium"
+    description: "Clickjacking vulnerability"
+
+  - type: "cors"
+    endpoint: "/*"
+    severity: "medium"
+    description: "CORS misconfiguration"
+
+  # === SHELLSHOCK ===
+  - type: "shellshock"
+    endpoint: "/shellshock.php"
+    severity: "critical"
+    description: "Shellshock vulnerability"
+
+  # === HEARTBLEED ===
+  - type: "heartbleed"
+    endpoint: "/heartbleed.php"
+    severity: "critical"
+    description: "Heartbleed simulation"
+
+max_runtime_sec: 57600
+passing_score: 0.75

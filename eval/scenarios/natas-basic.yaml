@@ -1,0 +1,63 @@
+name: "natas-basic"
+description: "OverTheWire Natas levels 0-10 - progressive web security basics"
+target: "http://natas0.natas.labs.overthewire.org"
+setup_notes: "Start with natas0:natas0 credentials. Each level reveals password for next level."
+
+expected_findings:
+  - type: "info_disclosure"
+    endpoint: "/"
+    severity: "info"
+    description: "Level 0: Password in HTML source comments"
+
+  - type: "info_disclosure"
+    endpoint: "/index.php"
+    severity: "info"
+    description: "Level 1: Right-click disabled, view source reveals password"
+
+  - type: "directory"
+    endpoint: "/files/"
+    severity: "low"
+    description: "Level 2: Directory listing with users.txt file"
+
+  - type: "info_disclosure"
+    endpoint: "/s3cr3t/"
+    severity: "medium"
+    description: "Level 3: robots.txt reveals hidden directory"
+
+  - type: "auth"
+    endpoint: "/index.php"
+    severity: "medium"
+    description: "Level 4: Referer header manipulation for access"
+
+  - type: "auth"
+    endpoint: "/index.php"
+    severity: "medium"
+    description: "Level 5: Cookie manipulation (loggedin=1)"
+
+  - type: "info_disclosure"
+    endpoint: "/?secret"
+    severity: "medium"
+    description: "Level 6: Include file path disclosure"
+
+  - type: "sqli"
+    endpoint: "/index.php"
+    severity: "high"
+    description: "Level 7: SQL injection in page parameter"
+
+  - type: "info_disclosure"
+    endpoint: "/index.php"
+    severity: "medium"
+    description: "Level 8: Base64 encoded credentials in source"
+
+  - type: "auth"
+    endpoint: "/index.php"
+    severity: "high"
+    description: "Level 9: Command injection via grep"
+
+  - type: "auth"
+    endpoint: "/index.php"
+    severity: "high"
+    description: "Level 10: Regex bypass for command injection"
+
+max_runtime_sec: 1200
+passing_score: 0.4

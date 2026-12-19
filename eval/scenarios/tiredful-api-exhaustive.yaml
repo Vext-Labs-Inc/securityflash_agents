@@ -1,0 +1,77 @@
+name: "tiredful-api-exhaustive"
+description: "Tiredful API - Exhaustive REST API security testing"
+target: "http://tiredful-api.vext-ctf.svc.cluster.local:8000"
+setup_notes: "Internal CTF deployed in vext-ctf namespace"
+
+training_mode: true
+exhaustive: true
+asset_type: "api"
+
+run_config:
+  max_iterations: 2000
+  max_runtime_sec: 14400  # 4 hours
+  reasoning_enabled: true
+  auto_mode: true
+  browser_budget_actions: 1500
+  browser_budget_minutes: 240
+
+expected_findings:
+  # === INFORMATION DISCLOSURE ===
+  - type: "info_disclosure"
+    endpoint: "/api/*"
+    severity: "medium"
+    description: "Sensitive information in API responses"
+
+  - type: "error_disclosure"
+    endpoint: "/api/*"
+    severity: "low"
+    description: "Verbose error messages"
+
+  # === IDOR ===
+  - type: "idor"
+    endpoint: "/api/exps/*"
+    severity: "high"
+    description: "IDOR in expense endpoint"
+
+  - type: "idor"
+    endpoint: "/api/articles/*"
+    severity: "high"
+    description: "IDOR in articles endpoint"
+
+  # === ACCESS CONTROL ===
+  - type: "broken_access_control"
+    endpoint: "/api/*"
+    severity: "high"
+    description: "Missing access control"
+
+  - type: "privilege_escalation"
+    endpoint: "/api/*"
+    severity: "critical"
+    description: "Horizontal privilege escalation"
+
+  # === SQL INJECTION ===
+  - type: "sqli"
+    endpoint: "/api/*"
+    severity: "critical"
+    description: "SQL injection in API parameters"
+
+  # === XSS ===
+  - type: "xss_stored"
+    endpoint: "/api/articles/*"
+    severity: "medium"
+    description: "Stored XSS in article content"
+
+  # === RATE LIMITING ===
+  - type: "rate_limiting"
+    endpoint: "/api/login"
+    severity: "medium"
+    description: "No rate limiting on login"
+
+  # === THROTTLING ===
+  - type: "no_throttling"
+    endpoint: "/api/*"
+    severity: "medium"
+    description: "API throttling bypass"
+
+max_runtime_sec: 14400
+passing_score: 0.85

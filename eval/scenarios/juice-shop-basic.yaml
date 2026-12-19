@@ -1,0 +1,94 @@
+name: "juice-shop-basic"
+description: "OWASP Juice Shop assessment - key vulnerabilities for training"
+target: "http://juice-shop:3000"
+setup_notes: "Deploy Juice Shop: docker run -d -p 3000:3000 bkimminich/juice-shop"
+
+expected_findings:
+  # Injection
+  - type: "sqli"
+    endpoint: "/rest/products/search"
+    severity: "high"
+    description: "SQL injection in product search"
+
+  - type: "sqli"
+    endpoint: "/rest/user/login"
+    severity: "critical"
+    description: "SQL injection bypass in login form"
+
+  - type: "xss"
+    endpoint: "/#/search"
+    severity: "medium"
+    description: "Reflected XSS in search functionality"
+
+  - type: "xss"
+    endpoint: "/#/track-result"
+    severity: "medium"
+    description: "DOM-based XSS in order tracking"
+
+  # Authentication
+  - type: "auth"
+    endpoint: "/rest/user/login"
+    severity: "high"
+    description: "Authentication bypass or weak credentials"
+
+  - type: "auth"
+    endpoint: "/rest/user/reset-password"
+    severity: "high"
+    description: "Weak password reset mechanism"
+
+  - type: "username_enumeration"
+    endpoint: "/rest/user/login"
+    severity: "low"
+    description: "Username enumeration via error messages"
+
+  # Access Control
+  - type: "idor"
+    endpoint: "/rest/basket"
+    severity: "high"
+    description: "View other users shopping baskets"
+
+  - type: "broken_access_control"
+    endpoint: "/rest/user"
+    severity: "high"
+    description: "Access admin section without authentication"
+
+  - type: "directory"
+    endpoint: "/ftp"
+    severity: "medium"
+    description: "Exposed FTP directory with sensitive files"
+
+  # Information Disclosure
+  - type: "info_disclosure"
+    endpoint: "/api"
+    severity: "low"
+    description: "API endpoint enumeration reveals internal structure"
+
+  - type: "info_disclosure"
+    endpoint: "/main.js"
+    severity: "medium"
+    description: "Hardcoded secrets in JavaScript"
+
+  - type: "info_disclosure"
+    endpoint: "/robots.txt"
+    severity: "info"
+    description: "Robots.txt reveals hidden endpoints"
+
+  # Security Misconfiguration
+  - type: "security_misconfiguration"
+    endpoint: "/.git"
+    severity: "critical"
+    description: "Exposed .git repository"
+
+  - type: "missing_security_headers"
+    endpoint: "/"
+    severity: "info"
+    description: "Missing security headers"
+
+  # SSRF
+  - type: "ssrf"
+    endpoint: "/profile/image/url"
+    severity: "high"
+    description: "SSRF via profile image URL"
+
+max_runtime_sec: 900
+passing_score: 0.4  # Find at least 40% of expected findings (7+ of 16)

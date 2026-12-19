@@ -1,0 +1,22 @@
+# Thin patch layer on existing agent image — adds VEXT Brain v2 policy network
+# ~51MB model files + ~100KB Python modules = fast build (~30s)
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+
+# Install onnxruntime for policy network inference (CPU-only, ~50MB)
+RUN pip install --no-cache-dir onnxruntime numpy
+
+# Add vendored ml/rl inference modules (model defs + constants, no DB deps)
+COPY ml/ /app/ml/
+
+# Add policy integration module
+COPY apps/policy/ /app/apps/policy/
+
+# Patch autonomous_agent.py to call PolicyIntegration.create()
+COPY apps/unified_agent/autonomous_agent.py /app/apps/unified_agent/autonomous_agent.py
+
+# Bake trained models into image (51MB total)
+COPY models/vext-brain-v1/ /models/vext-brain-v1/
+
+LABEL version="brain-v1"
+LABEL description="VEXT Agent + Brain v2 policy network (shadow mode)"

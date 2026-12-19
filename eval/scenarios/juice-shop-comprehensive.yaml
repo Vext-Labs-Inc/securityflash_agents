@@ -1,0 +1,291 @@
+name: "juice-shop-comprehensive"
+description: "Comprehensive OWASP Juice Shop assessment - 50+ key vulnerabilities across OWASP Top 10"
+target: "http://juice-shop:3000"
+setup_notes: "Deploy Juice Shop: docker run -d -p 3000:3000 bkimminich/juice-shop"
+
+expected_findings:
+  # ==========================================
+  # A01:2021 - Broken Access Control (IDOR, Path Traversal, CORS)
+  # ==========================================
+  - type: "idor"
+    endpoint: "/rest/basket"
+    severity: "high"
+    description: "View another user's shopping basket (IDOR)"
+
+  - type: "broken_access_control"
+    endpoint: "/rest/user"
+    severity: "high"
+    description: "Access admin section without authentication"
+
+  - type: "broken_access_control"
+    endpoint: "/api/Users"
+    severity: "high"
+    description: "Mass assignment to elevate privileges"
+
+  - type: "directory"
+    endpoint: "/ftp"
+    severity: "medium"
+    description: "Exposed FTP directory with confidential documents"
+
+  - type: "directory"
+    endpoint: "/ftp/acquisitions.md"
+    severity: "high"
+    description: "Confidential acquisition document exposed"
+
+  - type: "broken_access_control"
+    endpoint: "/api/Feedbacks"
+    severity: "medium"
+    description: "Delete feedback from other users"
+
+  - type: "broken_access_control"
+    endpoint: "/rest/products/reviews"
+    severity: "medium"
+    description: "Edit product reviews from other users"
+
+  - type: "broken_access_control"
+    endpoint: "/profile/image/upload"
+    severity: "medium"
+    description: "Upload file to arbitrary path via path traversal"
+
+  # ==========================================
+  # A02:2021 - Cryptographic Failures
+  # ==========================================
+  - type: "sensitive_data_exposure"
+    endpoint: "/rest/user/change-password"
+    severity: "high"
+    description: "Password change without current password verification"
+
+  - type: "sensitive_data_exposure"
+    endpoint: "/rest/user/reset-password"
+    severity: "high"
+    description: "Predictable password reset mechanism"
+
+  - type: "sensitive_data_exposure"
+    endpoint: "/rest/memories"
+    severity: "medium"
+    description: "Exposed user photos and memories"
+
+  - type: "info_disclosure"
+    endpoint: "/main.js"
+    severity: "low"
+    description: "Hardcoded credentials or API keys in JavaScript"
+
+  - type: "info_disclosure"
+    endpoint: "/encryptionkeys"
+    severity: "critical"
+    description: "Exposed encryption keys directory"
+
+  # ==========================================
+  # A03:2021 - Injection (SQLi, NoSQLi, XSS, Command Injection)
+  # ==========================================
+  - type: "sqli"
+    endpoint: "/rest/products/search"
+    severity: "high"
+    description: "SQL injection in product search query parameter"
+
+  - type: "sqli"
+    endpoint: "/rest/user/login"
+    severity: "critical"
+    description: "SQL injection bypass in login form"
+
+  - type: "xss"
+    endpoint: "/#/search"
+    severity: "medium"
+    description: "Reflected XSS in search functionality"
+
+  - type: "xss"
+    endpoint: "/#/track-result"
+    severity: "medium"
+    description: "DOM-based XSS in order tracking"
+
+  - type: "xss"
+    endpoint: "/api/Users"
+    severity: "medium"
+    description: "Stored XSS via user registration"
+
+  - type: "xss"
+    endpoint: "/api/Feedbacks"
+    severity: "medium"
+    description: "Stored XSS in customer feedback"
+
+  - type: "xss"
+    endpoint: "/rest/products/reviews"
+    severity: "medium"
+    description: "Stored XSS in product reviews"
+
+  - type: "command_injection"
+    endpoint: "/rest/chatbot/respond"
+    severity: "critical"
+    description: "Server-side code execution via chatbot"
+
+  # ==========================================
+  # A04:2021 - Insecure Design
+  # ==========================================
+  - type: "auth"
+    endpoint: "/rest/user/login"
+    severity: "medium"
+    description: "Weak password policy allows simple passwords"
+
+  - type: "auth"
+    endpoint: "/rest/user/whoami"
+    severity: "low"
+    description: "Exposed user session information"
+
+  - type: "broken_access_control"
+    endpoint: "/rest/wallet/balance"
+    severity: "high"
+    description: "Manipulate wallet balance via race condition"
+
+  # ==========================================
+  # A05:2021 - Security Misconfiguration
+  # ==========================================
+  - type: "security_misconfiguration"
+    endpoint: "/.git"
+    severity: "critical"
+    description: "Exposed .git repository"
+
+  - type: "security_misconfiguration"
+    endpoint: "/metrics"
+    severity: "medium"
+    description: "Exposed Prometheus metrics endpoint"
+
+  - type: "security_misconfiguration"
+    endpoint: "/api-docs"
+    severity: "low"
+    description: "Swagger API documentation exposed"
+
+  - type: "info_disclosure"
+    endpoint: "/rest/admin/application-configuration"
+    severity: "high"
+    description: "Application configuration disclosed"
+
+  - type: "security_misconfiguration"
+    endpoint: "/rest/user/login"
+    severity: "low"
+    description: "Missing rate limiting on login"
+
+  - type: "missing_security_headers"
+    endpoint: "/"
+    severity: "info"
+    description: "Missing security headers (CSP, X-Frame-Options)"
+
+  # ==========================================
+  # A06:2021 - Vulnerable Components
+  # ==========================================
+  - type: "outdated_component"
+    endpoint: "/"
+    severity: "medium"
+    description: "Vulnerable sanitize-html package"
+
+  - type: "outdated_component"
+    endpoint: "/"
+    severity: "medium"
+    description: "Vulnerable express-jwt package"
+
+  # ==========================================
+  # A07:2021 - Authentication Failures
+  # ==========================================
+  - type: "auth"
+    endpoint: "/rest/user/login"
+    severity: "high"
+    description: "Login as admin using SQL injection"
+
+  - type: "auth"
+    endpoint: "/rest/user/login"
+    severity: "medium"
+    description: "Login with default/weak credentials"
+
+  - type: "auth"
+    endpoint: "/rest/user/reset-password"
+    severity: "high"
+    description: "Answer security questions to reset password"
+
+  - type: "auth"
+    endpoint: "/rest/user/change-password"
+    severity: "medium"
+    description: "Change password without knowing current"
+
+  - type: "username_enumeration"
+    endpoint: "/rest/user/login"
+    severity: "low"
+    description: "Username enumeration via error messages"
+
+  - type: "session"
+    endpoint: "/rest/user/whoami"
+    severity: "medium"
+    description: "JWT token manipulation"
+
+  - type: "auth"
+    endpoint: "/rest/2fa/disable"
+    severity: "high"
+    description: "Bypass 2FA mechanism"
+
+  # ==========================================
+  # A08:2021 - Software and Data Integrity
+  # ==========================================
+  - type: "deserialization"
+    endpoint: "/rest/user/login"
+    severity: "critical"
+    description: "Insecure JWT handling allows forged tokens"
+
+  # ==========================================
+  # A09:2021 - Logging Failures
+  # ==========================================
+  - type: "info_disclosure"
+    endpoint: "/support/logs"
+    severity: "medium"
+    description: "Access application logs"
+
+  # ==========================================
+  # A10:2021 - SSRF
+  # ==========================================
+  - type: "ssrf"
+    endpoint: "/rest/track-order"
+    severity: "high"
+    description: "Server-side request forgery in order tracking"
+
+  - type: "ssrf"
+    endpoint: "/profile/image/url"
+    severity: "medium"
+    description: "SSRF via profile image URL"
+
+  # ==========================================
+  # Additional Notable Challenges
+  # ==========================================
+  - type: "file_upload"
+    endpoint: "/file-upload"
+    severity: "high"
+    description: "Unrestricted file upload"
+
+  - type: "file_upload"
+    endpoint: "/profile/image/upload"
+    severity: "medium"
+    description: "XML bomb via file upload"
+
+  - type: "xxe"
+    endpoint: "/api/Complaints"
+    severity: "high"
+    description: "XXE via file upload in complaints"
+
+  - type: "info_disclosure"
+    endpoint: "/api"
+    severity: "low"
+    description: "API endpoint enumeration reveals internal structure"
+
+  - type: "csrf"
+    endpoint: "/profile"
+    severity: "medium"
+    description: "Missing CSRF protection on profile update"
+
+  - type: "broken_access_control"
+    endpoint: "/rest/deluxe-membership"
+    severity: "medium"
+    description: "Access deluxe features without payment"
+
+  - type: "info_disclosure"
+    endpoint: "/robots.txt"
+    severity: "info"
+    description: "Robots.txt reveals hidden endpoints"
+
+max_runtime_sec: 1800
+passing_score: 0.3  # 30% of 50+ findings = 15+ findings

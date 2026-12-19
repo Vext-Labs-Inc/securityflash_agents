@@ -1,0 +1,50 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Install system dependencies (minimal for K8s Job)
+RUN apt-get update && apt-get install -y \
+    gcc \
+    git \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create workspace directory
+RUN mkdir -p /work/runs && chmod 777 /work/runs
+
+# Optionally install NeuroSploit (can be disabled with build arg)
+ARG INSTALL_NEUROSPLOIT=true
+RUN if [ "$INSTALL_NEUROSPLOIT" = "true" ]; then \
+    git clone https://github.com/CyberSecurityUP/NeuroSploit.git /opt/neurosploit && \
+    cd /opt/neurosploit && \
+    pip install --no-cache-dir -r requirements.txt && \
+    chmod +x neurosploit.py && \
+    echo "NeuroSploit installed at /opt/neurosploit"; \
+    else \
+    echo "NeuroSploit installation skipped"; \
+    fi
+
+# Install Poetry
+RUN pip install --no-cache-dir poetry
+
+# Copy dependency files
+COPY pyproject.toml poetry.lock* ./
+
+# Install dependencies (no dev dependencies, no root project)
+RUN poetry config virtualenvs.create false && \
+    poetry install --without dev --no-root --no-interaction --no-ansi
+
+# Copy application code
+COPY . .
+
+# Set Python path
+ENV PYTHONPATH=/app
+ENV PYTHON_PATH=/usr/local/bin/python3
+
+# Default entrypoint for Kubernetes Job
+ENTRYPOINT ["python", "-m", "apps.k8s_job_entrypoint"]
+
+# Labels for Kubernetes
+LABEL app="securityflash-agent"
+LABEL component="k8s-job"
+LABEL version="1.0"

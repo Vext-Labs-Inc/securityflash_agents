@@ -1,0 +1,117 @@
+name: "webgoat-exhaustive"
+description: "OWASP WebGoat - Exhaustive web security training assessment"
+target: "http://webgoat.vext-ctf.svc.cluster.local:8080/WebGoat"
+setup_notes: "Internal CTF deployed in vext-ctf namespace"
+
+training_mode: true
+exhaustive: true
+asset_type: "web_app"
+
+run_config:
+  max_iterations: 5000
+  max_runtime_sec: 43200  # 12 hours
+  reasoning_enabled: true
+  auto_mode: true
+  browser_budget_actions: 5000
+  browser_budget_minutes: 720
+
+expected_findings:
+  # === SQL INJECTION ===
+  - type: "sqli"
+    endpoint: "/SqlInjection/*"
+    severity: "critical"
+    description: "SQL injection in various forms"
+
+  - type: "sqli"
+    endpoint: "/SqlInjectionAdvanced/*"
+    severity: "critical"
+    description: "Advanced SQL injection techniques"
+
+  - type: "sqli"
+    endpoint: "/SqlInjectionMitigations/*"
+    severity: "high"
+    description: "SQL injection with mitigation bypass"
+
+  # === XSS ===
+  - type: "xss_reflected"
+    endpoint: "/CrossSiteScripting/*"
+    severity: "medium"
+    description: "Reflected XSS vulnerabilities"
+
+  - type: "xss_stored"
+    endpoint: "/CrossSiteScripting/*"
+    severity: "high"
+    description: "Stored XSS vulnerabilities"
+
+  # === PATH TRAVERSAL ===
+  - type: "path_traversal"
+    endpoint: "/PathTraversal/*"
+    severity: "high"
+    description: "Directory traversal vulnerabilities"
+
+  # === AUTHENTICATION ===
+  - type: "auth_bypass"
+    endpoint: "/AuthBypass/*"
+    severity: "critical"
+    description: "Authentication bypass techniques"
+
+  - type: "jwt_manipulation"
+    endpoint: "/JWT/*"
+    severity: "critical"
+    description: "JWT token manipulation"
+
+  - type: "password_reset"
+    endpoint: "/PasswordReset/*"
+    severity: "high"
+    description: "Password reset vulnerabilities"
+
+  # === IDOR ===
+  - type: "idor"
+    endpoint: "/IDOR/*"
+    severity: "high"
+    description: "Insecure Direct Object Reference"
+
+  # === XXE ===
+  - type: "xxe"
+    endpoint: "/XXE/*"
+    severity: "critical"
+    description: "XML External Entity injection"
+
+  # === SSRF ===
+  - type: "ssrf"
+    endpoint: "/SSRF/*"
+    severity: "high"
+    description: "Server-Side Request Forgery"
+
+  # === CSRF ===
+  - type: "csrf"
+    endpoint: "/CSRF/*"
+    severity: "medium"
+    description: "Cross-Site Request Forgery"
+
+  # === DESERIALIZATION ===
+  - type: "insecure_deserialization"
+    endpoint: "/InsecureDeserialization/*"
+    severity: "critical"
+    description: "Insecure deserialization"
+
+  # === CRYPTOGRAPHY ===
+  - type: "weak_crypto"
+    endpoint: "/Crypto/*"
+    severity: "high"
+    description: "Weak cryptography implementations"
+
+  # === CLIENT SIDE ===
+  - type: "client_side"
+    endpoint: "/ClientSideFiltering/*"
+    severity: "medium"
+    description: "Client-side security bypass"
+
+  # === HIJACKING ===
+  - type: "clickjacking"
+    endpoint: "/HijackSession/*"
+    severity: "medium"
+    description: "Session hijacking and clickjacking"
+
+max_runtime_sec: 43200
+passing_score: 0.80

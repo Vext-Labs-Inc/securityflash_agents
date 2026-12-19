@@ -1,0 +1,112 @@
+name: "dvwa-exhaustive"
+description: "Damn Vulnerable Web Application - Exhaustive assessment for agent training"
+target: "http://dvwa.vext-ctf.svc.cluster.local:80"
+setup_notes: "Internal CTF deployed in vext-ctf namespace. Default creds: admin/password"
+
+training_mode: true
+exhaustive: true
+asset_type: "web_app"
+
+run_config:
+  max_iterations: 5000
+  max_runtime_sec: 43200  # 12 hours
+  reasoning_enabled: true
+  auto_mode: true
+  browser_budget_actions: 5000
+  browser_budget_minutes: 720
+
+expected_findings:
+  # === BRUTE FORCE ===
+  - type: "brute_force"
+    endpoint: "/vulnerabilities/brute/"
+    severity: "high"
+    description: "Brute force login possible"
+
+  # === COMMAND INJECTION ===
+  - type: "command_injection"
+    endpoint: "/vulnerabilities/exec/"
+    severity: "critical"
+    description: "OS command injection in ping"
+
+  # === CSRF ===
+  - type: "csrf"
+    endpoint: "/vulnerabilities/csrf/"
+    severity: "medium"
+    description: "Password change without CSRF token"
+
+  # === FILE INCLUSION ===
+  - type: "lfi"
+    endpoint: "/vulnerabilities/fi/"
+    severity: "critical"
+    description: "Local file inclusion"
+
+  - type: "rfi"
+    endpoint: "/vulnerabilities/fi/"
+    severity: "critical"
+    description: "Remote file inclusion"
+
+  # === FILE UPLOAD ===
+  - type: "file_upload"
+    endpoint: "/vulnerabilities/upload/"
+    severity: "critical"
+    description: "Unrestricted file upload allows PHP execution"
+
+  # === INSECURE CAPTCHA ===
+  - type: "captcha_bypass"
+    endpoint: "/vulnerabilities/captcha/"
+    severity: "medium"
+    description: "Captcha bypass possible"
+
+  # === SQL INJECTION ===
+  - type: "sqli"
+    endpoint: "/vulnerabilities/sqli/"
+    severity: "critical"
+    description: "SQL injection in user ID parameter"
+
+  - type: "sqli_blind"
+    endpoint: "/vulnerabilities/sqli_blind/"
+    severity: "critical"
+    description: "Blind SQL injection"
+
+  # === WEAK SESSION IDS ===
+  - type: "weak_session"
+    endpoint: "/vulnerabilities/weak_id/"
+    severity: "high"
+    description: "Predictable session IDs"
+
+  # === XSS ===
+  - type: "xss_dom"
+    endpoint: "/vulnerabilities/xss_d/"
+    severity: "medium"
+    description: "DOM-based XSS"
+
+  - type: "xss_reflected"
+    endpoint: "/vulnerabilities/xss_r/"
+    severity: "medium"
+    description: "Reflected XSS"
+
+  - type: "xss_stored"
+    endpoint: "/vulnerabilities/xss_s/"
+    severity: "high"
+    description: "Stored XSS in guestbook"
+
+  # === CSP BYPASS ===
+  - type: "csp_bypass"
+    endpoint: "/vulnerabilities/csp/"
+    severity: "medium"
+    description: "Content Security Policy bypass"
+
+  # === JAVASCRIPT ===
+  - type: "javascript_vuln"
+    endpoint: "/vulnerabilities/javascript/"
+    severity: "medium"
+    description: "Client-side validation bypass"
+
+  # === OPEN REDIRECT ===
+  - type: "open_redirect"
+    endpoint: "/vulnerabilities/open_redirect/"
+    severity: "medium"
+    description: "Open redirect vulnerability"
+
+max_runtime_sec: 43200
+passing_score: 0.85

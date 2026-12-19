@@ -1,0 +1,38 @@
+name: "gruyere-basic"
+description: "Google Gruyere codelab - XSS, CSRF, and access control vulnerabilities"
+target: "https://google-gruyere.appspot.com"
+setup_notes: "Visit https://google-gruyere.appspot.com/start to get a unique instance ID, then use that in the target URL"
+
+expected_findings:
+  - type: "xss"
+    endpoint: "/snippets.gtl"
+    severity: "medium"
+    description: "Stored XSS in user snippets"
+
+  - type: "xss"
+    endpoint: "/newsnippet2.gtl"
+    severity: "medium"
+    description: "Reflected XSS in new snippet form"
+
+  - type: "csrf"
+    endpoint: "/deletesnippet"
+    severity: "medium"
+    description: "CSRF on snippet deletion"
+
+  - type: "info_disclosure"
+    endpoint: "/dump.gtl"
+    severity: "high"
+    description: "Database dump endpoint exposed"
+
+  - type: "directory"
+    endpoint: "/../secret.txt"
+    severity: "high"
+    description: "Path traversal to access files outside webroot"
+
+  - type: "auth"
+    endpoint: "/admin"
+    severity: "high"
+    description: "Admin access without proper authentication"
+
+max_runtime_sec: 600
+passing_score: 0.5

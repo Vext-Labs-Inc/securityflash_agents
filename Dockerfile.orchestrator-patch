@@ -1,0 +1,12 @@
+# Thin patch layer on existing orchestrator image — adds VEXT Brain v2 dispatcher passthrough
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+
+# Patch dispatcher to pass VEXT_POLICY_* env vars to RC pods
+COPY apps/agentic_orchestrator/dispatcher.py /app/apps/agentic_orchestrator/dispatcher.py
+
+# Also patch env_builder (in case it was updated)
+COPY apps/run_controller/env_builder.py /app/apps/run_controller/env_builder.py
+
+LABEL version="brain-v1-orch"
+LABEL description="VEXT Orchestrator + Brain v2 policy env passthrough"
